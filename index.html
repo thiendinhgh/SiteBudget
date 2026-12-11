@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#123c32">
+  <meta name="description" content="Quản lý ngân sách và chi tiêu công trường theo từng dự án.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>SiteBudget</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">S</div><div><strong>SiteBudget</strong><small>QUẢN LÝ NGÂN SÁCH CÔNG TRƯỜNG</small></div></div>
+      <button class="icon-btn" id="backupQuick" aria-label="Sao lưu dữ liệu" title="Sao lưu dữ liệu">⇧</button>
+    </header>
+    <main id="appMain">
+      <section class="page active" id="page-home">
+        <div class="page-heading"><div><p class="eyebrow">TỔNG QUAN</p><h1>Dòng tiền của mày</h1></div><span class="today" id="todayLabel"></span></div>
+        <div class="hero-balance">
+          <div class="hero-label">TỔNG SỐ DƯ CÒN LẠI</div><div class="hero-number" id="grandBalance">0 ₫</div>
+          <div class="hero-stats"><div><span>Tổng tiền nhận</span><b id="grandIncome">0 ₫</b></div><div><span>Tổng đã chi</span><b id="grandExpense">0 ₫</b></div></div>
+        </div>
+        <div class="section-head"><div><h2>Dự án của tao</h2><span class="muted" id="projectCount">0 dự án</span></div><button class="text-btn" data-action="add-project">+ Tạo dự án</button></div>
+        <div id="homeProjects" class="project-list"></div>
+        <div class="section-head recent-head"><div><h2>Giao dịch gần đây</h2><span class="muted">Thu và chi mới nhất</span></div><button class="text-btn" data-tab="projects">Xem dự án</button></div>
+        <div id="recentTransactions" class="transaction-list"></div>
+        <button class="fab" id="quickExpense"><span>＋</span> Thêm khoản chi</button>
+      </section>
+      <section class="page" id="page-projects">
+        <div class="page-heading"><div><p class="eyebrow">QUẢN LÝ</p><h1>Dự án</h1></div><button class="primary-btn compact" data-action="add-project">＋ Tạo mới</button></div>
+        <div id="allProjects" class="project-list"></div>
+      </section>
+      <section class="page" id="page-reports">
+        <div class="page-heading"><div><p class="eyebrow">PHÂN TÍCH</p><h1>Báo cáo chi tiêu</h1></div></div>
+        <label class="field-label" for="reportProject">Chọn dự án</label><select id="reportProject" class="input"></select>
+        <div class="report-summary" id="reportSummary"></div>
+        <div class="panel chart-panel"><div class="section-head"><div><h2>Chi tiêu theo ngày</h2><span class="muted">7 ngày gần nhất</span></div></div><canvas id="trendChart" height="210"></canvas></div>
+        <div class="panel chart-panel"><div class="section-head"><div><h2>Cơ cấu chi tiêu</h2><span class="muted">Tỷ trọng theo danh mục</span></div></div><div class="donut-wrap"><canvas id="categoryChart" width="190" height="190"></canvas><div id="donutTotal" class="donut-total"></div></div><div id="categoryLegend" class="legend"></div></div>
+      </section>
+      <section class="page" id="page-settings">
+        <div class="page-heading"><div><p class="eyebrow">DỮ LIỆU & CÀI ĐẶT</p><h1>Cài đặt</h1></div></div>
+        <div class="panel settings-panel"><h2>Sao lưu và khôi phục</h2><p class="muted">Sao lưu toàn bộ dự án, giao dịch và ảnh hóa đơn thành một file JSON. Hãy lưu file này ở nơi an toàn.</p><button class="primary-btn full" id="exportBackup">⇩ Xuất bản sao lưu</button><label class="secondary-btn full file-label">⇧ Khôi phục từ file JSON<input type="file" id="importBackup" accept="application/json,.json" hidden></label><button class="secondary-btn full" id="exportCsv">Xuất giao dịch CSV</button></div>
+        <div class="panel settings-panel"><h2>Danh mục chi tiêu</h2><p class="muted">Danh mục mặc định có thể dùng ngay trong phiên bản này.</p><div id="categorySettings" class="category-chips"></div></div>
+        <div class="notice"><b>Lưu ý về dữ liệu</b><br>SiteBudget lưu dữ liệu trong bộ nhớ trình duyệt trên iPhone. Xóa dữ liệu Safari, gỡ ứng dụng hoặc đổi máy có thể làm mất dữ liệu. Hãy xuất bản sao lưu định kỳ. Bản sao lưu có thể chứa ảnh hóa đơn và thông tin tài chính riêng tư.</div>
+        <div class="app-version">SiteBudget PWA · Phiên bản 1.0</div>
+      </section>
+    </main>
+    <nav class="bottom-nav" aria-label="Điều hướng chính">
+      <button class="nav-item active" data-tab="home"><span>⌂</span><small>Tổng quan</small></button>
+      <button class="nav-item" data-tab="projects"><span>▤</span><small>Dự án</small></button>
+      <button class="nav-item" data-tab="reports"><span>◔</span><small>Báo cáo</small></button>
+      <button class="nav-item" data-tab="settings"><span>⚙</span><small>Cài đặt</small></button>
+    </nav>
+  </div>
+  <div id="modalRoot"></div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
